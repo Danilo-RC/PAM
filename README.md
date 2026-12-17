@@ -1,6 +1,6 @@
 # Projeto Banco Inter (Full Stack)
 
-Este é um projeto de estudos full stack que simula funcionalidades básicas do aplicativo do Banco Inter, desenvolvido com um frontend em **React Native (Expo)** e um backend em **PHP (Laravel)**.
+Este projeto acadêmico da **ETEC** simula funcionalidades básicas do aplicativo do Banco Inter com **React Native (Expo)** e **PHP (Laravel)**. Está **descontinuado**, permanece público como registro acadêmico e não está preparado para produção.
 
 O repositório está organizado como um monorepo, contendo as duas partes do projeto:
 
@@ -11,9 +11,9 @@ O repositório está organizado como um monorepo, contendo as duas partes do pro
 
 ## ⚠️ AVISOS IMPORTANTES
 
-- **O app não funciona mais via web** (`npx expo start --web`) devido à implementação do mapa
-- **Não é possível testar pelo Expo Go** - apenas através de build nativa
-- **É necessário usar ngrok** para expor a API localmente para o app
+- Os passos abaixo registram o roteiro usado nas aulas. O roteiro mobile usa um build nativo por causa da integração com mapas.
+- Há dependências com avisos de segurança conhecidos. Revise as dependências e a configuração de segurança antes de qualquer retomada.
+- Mantenha `APP_DEBUG=false` sempre que a API estiver acessível pela rede ou por ngrok. Com a depuração ativa, o túnel pode expor detalhes internos da API. Habilite `APP_DEBUG=true` manualmente em `api/.env` apenas para desenvolvimento estritamente local, com a API em `127.0.0.1` e sem túnel.
 
 ---
 
@@ -31,29 +31,36 @@ Garanta que os seguintes programas estão instalados e funcionando:
 - **VS Code:** [Link para download](https://code.visualstudio.com/)
 - **Ngrok:** [Download aqui](https://ngrok.com/download) - necessário para expor a API local
 
-### 2. Instalação Automatizada (Apenas na Primeira Vez)
+### 2. Instalação inicial
 
-Este script clona o projeto, instala as dependências, configura o ambiente e inicia todos os servidores e painéis necessários.
+Os comandos clonam o projeto, instalam as dependências e preparam a API local.
 
 **Instruções:**
 
 1.  Abra o **XAMPP Control Panel** e inicie os módulos **Apache** e **MySQL**.
 2.  Abra o **VS Code**, vá em `File > Open Folder...` e escolha uma **pasta vazia** para o projeto.
 3.  Abra o terminal integrado no VS Code (`Ctrl + '`).
-4.  **Copie o bloco de código abaixo, cole no terminal e pressione Enter.**
+4.  Abra o [phpMyAdmin local](http://localhost/phpmyadmin) e crie o banco `banco_inter`, ou execute `api/database_setup.sql` após clonar o projeto. Ajuste os dados de conexão em `api/.env` após copiar o modelo, se forem diferentes dos padrões do XAMPP.
 
 ```powershell
 git clone https://github.com/Danilo-RC/PAM.git .;
 npm install;
 composer install --working-dir=api;
 cd app; npm install; cd ..;
-cp "api\.env.xampp" "api\.env";
-php api/artisan key:generate;
-php api/artisan storage:link;
-php api/artisan migrate --force;
-Start-Process powershell -ArgumentList "Write-Host 'Servidor da API (Backend) rodando...'; php api/artisan serve --host=0.0.0.0 --port=8000";
-Start-Process "http://localhost/phpmyadmin";
+if (-not (Test-Path "api\.env")) {
+    Copy-Item "api\.env.xampp" "api\.env"
+}
 ```
+
+Se o campo estiver vazio, gere uma **APP_KEY exclusiva para a instalação**. O modelo XAMPP deixa o campo vazio. Execute os comandos abaixo a partir da raiz do repositório, depois de criar o banco e conferir a conexão.
+
+```powershell
+php api/artisan key:generate
+php api/artisan storage:link
+php api/artisan migrate
+```
+
+Guarde a chave em `api/.env` e mantenha esse arquivo fora do Git. Preserve a chave já gerada ao voltar a usar a mesma instalação.
 
 ### 3. Configuração do Ngrok
 
@@ -65,42 +72,45 @@ Start-Process "http://localhost/phpmyadmin";
 
 ### 4. Uso Diário (Iniciar e Parar o Projeto)
 
-#### Para INICIAR o ambiente:
+#### Iniciar o ambiente
 
-_Inicia os servidores da API, do Ngrok e abre o phpMyAdmin._
-
-```powershell
-# Iniciar servidor da API
-Start-Process powershell -ArgumentList "Write-Host 'Servidor da API (Backend) rodando...'; php api/artisan serve --host=0.0.0.0 --port=8000";
-
-# Iniciar Ngrok na porta 8000
-Start-Process powershell -ArgumentList "Write-Host 'Ngrok rodando...'; ngrok http 8000";
-
-# Abrir phpMyAdmin
-Start-Process "http://localhost/phpmyadmin";
-```
-
-#### Para PARAR todos os servidores:
-
-_Fecha todos os processos do PHP e Node.js iniciados pelo VS Code._
+Com o MySQL do XAMPP ativo, execute na raiz do repositório em um terminal dedicado ao PAM.
 
 ```powershell
-Get-Process -Name "php", "node", "ngrok" | Stop-Process -Force -ErrorAction SilentlyContinue;
-Write-Host "Servidores finalizados." -ForegroundColor Yellow;
+php api/artisan serve --host=127.0.0.1 --port=8000
 ```
+
+Se precisar acessar a API pelo celular com o fluxo original, mantenha `APP_DEBUG=false` e execute o túnel em outro terminal dedicado.
+
+```powershell
+ngrok http 8000
+```
+
+#### Parar o ambiente
+
+Pressione `Ctrl+C` no terminal do ngrok para fechar o túnel e no terminal da API para parar o servidor. Se o Expo ou Metro estiver aberto, use `Ctrl+C` também no terminal em que ele foi iniciado para o PAM.
 
 ### 5. Configuração do App Mobile
 
-1. Após iniciar o ngrok, **copie a URL gerada** (ex: `https://strainlessly-polyhydric-kizzy.ngrok-free.dev`)
+1. Após iniciar o ngrok, **copie a URL gerada** (ex: `https://SEU-DOMINIO.ngrok-free.app`)
 2. No app, na **tela de login**, clique na **engrenagem ⚙️** no canto superior direito
-3. No campo URL, **cole apenas a parte do domínio** (ex: `strainlessly-polyhydric-kizzy.ngrok-free.dev`)
+3. No campo URL, **cole apenas a parte do domínio** (ex: `SEU-DOMINIO.ngrok-free.app`)
    - O app automaticamente adiciona `https://` no início e `/api` no final
 4. Clique em **"Salvar"**
-5. Agora faça login ou cadastro normalmente
+5. Use a tela de login ou cadastro para acessar a API configurada.
 
 ---
 
 ## 📱 Executando o Aplicativo
+
+### Chave do Google Maps
+
+A chave da demonstração foi revogada. Para usar o mapa em uma eventual retomada, crie uma chave no seu próprio projeto do Google Cloud e habilite apenas o Maps SDK da plataforma correspondente. Adicione a chave em uma configuração local de build e mantenha o valor fora do Git.
+
+- **Android:** use `expo.android.config.googleMaps.apiKey`. Restrinja a chave ao pacote definido em `expo.android.package` e à impressão digital SHA-1 do certificado que assina o build.
+- **iOS, se usar o provedor Google:** use uma chave separada em `expo.ios.config.googleMapsApiKey`, restrita ao identificador do aplicativo (`expo.ios.bundleIdentifier`) e ao Maps SDK para iOS.
+
+Consulte as [orientações de restrição de chaves do Google Maps](https://developers.google.com/maps/api-security-best-practices) e os [campos de configuração do Expo](https://docs.expo.dev/versions/latest/config/app/).
 
 ### Opção 1: Expo Run Android (Desenvolvimento)
 
@@ -175,13 +185,13 @@ npx eas build --platform android --profile apk
 
 | Frontend (App)                                       | Backend (API)                                  |
 | :--------------------------------------------------- | :--------------------------------------------- |
-| ✅ Autenticação completa (Login, Cadastro)           | ✅ API RESTful com endpoints seguros           |
+| ✅ Autenticação completa (Login, Cadastro)           | ✅ API RESTful com rotas autenticadas           |
 | ✅ Gestão de transações (Adicionar, Listar, Remover) | ✅ Autenticação via token com Laravel Sanctum  |
 | ✅ Upload de foto de perfil (Câmera/Galeria)         | ✅ Gestão de usuários e transações no DB       |
 | ✅ Atualização de saldo em tempo real                | ✅ Validação de dados de entrada               |
 | ✅ Interface inspirada no design do Banco Inter      | ✅ Cálculo e atualização de saldo automático   |
 | ✅ Navegação intuitiva e pull-to-refresh             | ✅ Armazenamento de arquivos (fotos de perfil) |
-| ✅ Integração com mapa                               | ✅ CORS configurado para ngrok                 |
+| ✅ Integração com mapa                               | ✅ Configuração de CORS para a API                 |
 
 ---
 
@@ -221,7 +231,7 @@ Todas as rotas são prefixadas com `/api`. A autenticação (`Authorization: Bea
   2.  Confirme se o nome do banco de dados (`banco_inter`) e as credenciais no arquivo `api/.env` estão corretos.
 
 - **Upload de foto não funciona?**
-  1.  Verifique se você executou o comando `php artisan storage:link` (o script automático já faz isso). Se a pasta `public/storage` não existir dentro de `api/`, rode o comando manualmente.
+  1.  Verifique se você executou o comando `php artisan storage:link` durante a primeira configuração. Se a pasta `public/storage` não existir dentro de `api/`, rode o comando manualmente.
 
 ## 📄 Licença
 

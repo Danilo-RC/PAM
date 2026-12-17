@@ -13,10 +13,7 @@
       "backgroundColor": "#ffffff"
     },
     "ios": {
-      "supportsTablet": true,
-      "config": {
-        "googleMapsApiKey": "AIzaSyAU2Xkp45blLBoaPkY_CRtrYn8ew2NlnSg"
-      }
+      "supportsTablet": true
     },
     "android": {
       "adaptiveIcon": {
@@ -24,11 +21,6 @@
         "backgroundColor": "#ffffff"
       },
       "edgeToEdgeEnabled": true,
-      "config": {
-        "googleMaps": {
-          "apiKey": "AIzaSyAU2Xkp45blLBoaPkY_CRtrYn8ew2NlnSg"
-        }
-      },
       "package": "com.daniloviquis.bancointerapp"
     },
     "web": {
