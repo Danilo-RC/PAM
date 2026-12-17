@@ -51,6 +51,7 @@ ehthumbs.db
 .env
 .env.*
 !.env.example
+!/api/.env.xampp
 
 /api/.env
 /app/.env
